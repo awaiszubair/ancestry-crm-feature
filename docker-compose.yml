@@ -1,0 +1,95 @@
+services:
+    frontend:
+        image: ancestry_front:latest
+        build:
+            context: ./frontend
+            args:
+                - VITE_API_URL=/api
+        restart: always
+        ports:
+            - "127.0.0.1:3000:3000"
+
+    backend:
+        image: ancestry_back:latest
+        build:
+            context: ./backend
+        env_file: ./.env
+        depends_on:
+          - 'redis'
+        volumes:
+            - STATIC:/app/staticfiles
+            - MEDIA:/app/media
+        entrypoint: sh -c "python manage.py collectstatic --noinput && python manage.py migrate && daphne -b 0.0.0.0 -p 8000 ancestary.asgi:application"
+        restart: always
+        ports:
+            - "127.0.0.1:8000:8000"
+    db:
+        image: postgres:17-alpine
+        environment:
+            - POSTGRES_PASSWORD=root
+        ports:
+            - "127.0.0.1:5432:5432"
+        restart: always
+        volumes:
+            - "DB_DATA:/var/lib/postgresql/data"
+
+    redis:
+      image: redis:7-alpine
+      ports:
+        - '127.0.0.1:6379:6379'
+      restart: always
+
+    nginx:
+        image: nginx:1.29-alpine
+        restart: always
+        depends_on:
+            - backend
+            - frontend
+        volumes:
+            - "./nginx/conf.d:/etc/nginx/conf.d"
+            - "CERTBOT:/var/www/certbot"
+            - "LETSENCRYPT:/etc/letsencrypt"
+            - "STATIC:/etc/nginx/static/STATIC/"
+            - "MEDIA:/etc/nginx/static/MEDIA/"
+        ports:
+            - "80:80"
+            - "443:443"
+    certbot-nginx:
+        image: nginx:1.29-alpine
+        restart: always
+        volumes:
+            - "./nginx/certbot-conf.d:/etc/nginx/conf.d"
+            - "CERTBOT:/var/www/certbot"
+            - "LETSENCRYPT:/etc/letsencrypt"
+            - "STATIC:/etc/nginx/static/STATIC/"
+            - "MEDIA:/etc/nginx/static/MEDIA/"
+        ports:
+            - "80:80"
+            - "443:443"
+
+    certbot:
+        image: certbot/certbot:latest
+        volumes:
+            - "CERTBOT:/var/www/certbot"
+            - "LETSENCRYPT:/etc/letsencrypt"
+        command:
+            - certonly
+            - --webroot
+            - --webroot-path
+            - /var/www/certbot
+            - -d
+            - crm.ancestrybureau.com
+            - --non-interactive
+            - --agree-tos
+            - -m
+            - reza@remotereps.com
+            - --expand
+        depends_on:
+            - certbot-nginx
+
+volumes:
+    DB_DATA:
+    STATIC:
+    MEDIA:
+    CERTBOT:
+    LETSENCRYPT:

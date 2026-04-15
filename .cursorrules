@@ -1,0 +1,209 @@
+# Django Project Standards - Gold Standard Rules
+
+This project serves as the gold standard for all Django projects. Follow these rules strictly.
+
+## Project Structure & Organization
+
+### 1. Django Apps Architecture
+- **ALL business logic MUST be inside Django apps** - No logic files in the project root directory
+- Each Django app should be self-contained with its own:
+  - `models.py` - Database models
+  - `views.py` - API views/endpoints
+  - `serializers.py` - DRF serializers
+  - `urls.py` - URL routing
+  - `tasks.py` - Celery tasks (if needed)
+  - `admin.py` - Django admin configuration
+  - `apps.py` - App configuration
+  - `tests.py` - Unit tests
+  - `helper/` or `helpers/` - Utility functions specific to the app
+  - `services/` - Business logic services (preferred over putting logic in views)
+- If you need shared utilities, create a `core` app and place them in `core/helper/` or `core/utils.py`
+- Root-level directories should only contain:
+  - Project configuration
+  - `manage.py`
+  - Configuration files (Dockerfile, docker-compose.yml, requirements.txt, etc.)
+  - Documentation (README.md)
+  - Deployment configs (k8s-deployment/, nginx/)
+
+### 2. Settings File
+- **ONLY ONE settings.py file** - Located in the project configuration directory (e.g., `vendo_reports_manager/settings.py`)
+- Do NOT create multiple settings files (settings_dev.py, settings_prod.py, etc.)
+- Use environment variables for environment-specific configuration
+- All settings should be in the single settings.py file
+
+### 3. Runnable Files
+- **ONLY `manage.py` should be runnable** - No other Python files should have `if __name__ == "__main__":` blocks
+- If you need to create scripts:
+  - Use Django management commands: `python manage.py <command_name>`
+  - Place them in `app_name/management/commands/`
+  - Example: `core/management/commands/my_command.py`
+- Remove any `if __name__ == "__main__":` blocks from non-manage.py files
+
+### 4. Decoupling & Django Best Practices
+- **Services Layer**: Put business logic in service classes/modules, not in views
+  - Create `app_name/services/` directory for complex business logic
+  - Views should be thin - they should only handle HTTP request/response and call services
+- **Helper Functions**: Place utility functions in `app_name/helper/` or `app_name/helpers/`
+- **Models**: Keep models focused on data structure, not business logic
+- **Serializers**: Handle validation and data transformation
+- **Tasks**: Use Celery tasks for async operations, place in `app_name/tasks.py`
+- **Avoid circular dependencies**: Apps should not directly import from each other's models unless necessary
+- Use Django's app registry and signals for loose coupling
+
+## Type Hints & Code Quality
+
+### 5. Type Hints (MANDATORY)
+- **ALL functions and methods MUST have type hints**
+- Use `typing` module for complex types:
+  ```python
+  from typing import List, Dict, Optional, Tuple, Any, Union
+  ```
+- Examples:
+  ```python
+  def process_data(data: Dict[str, Any], brand_id: int) -> List[Dict[str, Any]]:
+      pass
+  
+  def get_user(email: str) -> Optional[UserModel]:
+      pass
+  ```
+- Use type hints for:
+  - Function parameters
+  - Return types
+  - Class attributes (when possible)
+  - Variables in complex logic (when it improves readability)
+- Run `mypy` to check for type errors before committing
+- Fix ALL typing errors - they are not warnings, they are errors
+
+### 6. Code Style
+- Follow PEP 8
+- Use meaningful variable and function names
+- Add docstrings for public functions and classes
+- Keep functions focused and small
+- Use Django's ORM methods instead of raw SQL when possible
+
+## Environment Variables
+
+### 7. Environment Configuration
+- **ALL environment variables MUST be documented in `example.env`**
+- Include:
+  - Required variables (marked with comments)
+  - Optional variables (with default values or marked as optional)
+  - Descriptions for each variable
+  - Example values (use placeholder values, not real secrets)
+- Format:
+  ```env
+  # Required: Database configuration
+  DATABASE_HOST=localhost
+  DATABASE_NAME=your_database_name
+  DATABASE_USERNAME=your_username
+  DATABASE_PASSWORD=your_password
+  DATABASE_PORT=3306
+  
+  # Optional: Read replica database (defaults to DATABASE_HOST if not set)
+  DATABASE_READ_HOST=localhost
+  
+  # Required: Django settings
+  DJANGO_DEBUG_MODE=1  # Set to 0 for production
+  SECRET_KEY=your-secret-key-here
+  
+  # Optional: Logging
+  DJANGO_LOG_LEVEL=DEBUG  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  DJANGO_LOG_FILE=app
+  DJANGO_LOG_DIR=/var/log
+  ```
+- When adding new environment variables:
+  1. Add them to `example.env` with documentation
+  2. Use `os.getenv()` or `os.environ.get()` in settings.py
+  3. Provide sensible defaults where appropriate
+  4. Document required vs optional
+
+## File Organization Examples
+
+### Good Structure:
+```
+project_root/
+├── manage.py
+├── vendo_reports_manager/
+│   ├── settings.py  # ONLY ONE settings file
+│   ├── urls.py
+│   ├── wsgi.py
+│   └── celery.py
+├── core/
+│   ├── models.py
+│   ├── views.py
+│   ├── serializers.py
+│   ├── helper/
+│   │   ├── auth_helper.py
+│   │   └── login_helper.py
+│   └── management/
+│       └── commands/
+│           └── my_command.py
+├── my_app/
+│   ├── models.py
+│   ├── views.py
+│   ├── serializers.py
+│   ├── services/
+│   │   └── my_service.py
+│   ├── helper/
+│   │   └── utils.py
+│   └── tasks.py
+└── example.env
+```
+
+### Bad Structure (AVOID):
+```
+project_root/
+├── utils.py  # ❌ Logic in root
+├── helpers.py  # ❌ Logic in root
+├── settings_dev.py  # ❌ Multiple settings files
+├── settings_prod.py  # ❌ Multiple settings files
+├── my_script.py  # ❌ Runnable file with __main__
+└── my_app/
+    └── views.py  # ❌ Contains all business logic
+```
+
+## Checklist Before Committing
+
+- [ ] All business logic is inside Django apps
+- [ ] Only one settings.py file exists
+- [ ] No `if __name__ == "__main__":` blocks except in manage.py
+- [ ] All functions have type hints
+- [ ] No typing errors (run mypy)
+- [ ] Business logic is in services/helpers, not views
+- [ ] All environment variables are documented in example.env
+- [ ] Code follows Django best practices
+- [ ] No circular dependencies between apps
+
+## Additional Notes
+
+- Use Django's app structure to organize code logically
+- Prefer composition over inheritance
+- Use Django signals sparingly and document why
+- Keep views thin - delegate to services
+- Use serializers for validation
+- Use Django management commands for scripts
+- Follow the existing patterns in this codebase
+
+
+
+-------
+
+
+## Frontend Standards (React/shadcn/ui)
+
+### 8. Atomic Component Architecture
+- **MAX 250 LINES PER FILE**: No frontend file should exceed 250 lines. If it does, it MUST be broken into sub-components or custom hooks.
+- **Strict Separation of Concerns**:
+  - **Pages**: Located in `src/pages/`. These should only handle layout, high-level state, and assembling components.
+  - **Features**: Complex UI units (e.g., `NotesFeed`, `PropertyEditor`) should live in `src/components/features/`.
+  - **UI (Atomic)**: Base shadcn components live in `src/components/ui/`.
+- **Data Fetching**: All API calls must be abstracted into **Custom Hooks** (e.g., `useNotes.ts`). Components should never call `fetch` or `axios` directly.
+
+### 9. shadcn/ui & Styling
+- **Composition over Configuration**: Use the shadcn "Slot" or primitive patterns.
+- **Tailwind Consistency**: Use `cn()` utility for conditional classes.
+- **Strict Typing**: All component props MUST be typed using TypeScript `interface`. No `any`.
+
+### 10. Frontend Logic (Selectors & Services)
+- **Hooks as Services**: Complex state transitions or calculations belong in hooks, not the component body.
+- **Types**: Maintain a `types/` directory where interfaces match the Django Serializers exactly.
