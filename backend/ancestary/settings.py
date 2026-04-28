@@ -135,6 +135,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -196,20 +197,22 @@ TEMPLATES = [
 WSGI_APPLICATION = "ancestary.wsgi.application"
 
 
+import dj_database_url
+
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-# Use SQLite for local development if DB_NAME is not set, otherwise use PostgreSQL
-# if os.environ.get("DB_NAME"):
-DATABASES = {
-        # "default": {
-        #     "ENGINE": "django.db.backends.postgresql",
-        #     "NAME": os.environ.get("DB_NAME"),
-        #     "USER": os.environ.get("DB_USER"),
-        #     "PASSWORD": os.environ.get("DB_PASS"),
-        #     "HOST": os.environ.get("DB_HOST"),
-        #     "PORT": os.environ.get("DB_PORT"),
-        # }
+if os.environ.get("DATABASE_URL"):
+    DATABASES = {
+        "default": dj_database_url.config(
+            default=os.environ.get("DATABASE_URL"),
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
+    }
+else:
+    # Fallback for local development if no DATABASE_URL is provided
+    DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
             "NAME": "ancestry_dev",
@@ -219,14 +222,6 @@ DATABASES = {
             "PORT": "5432",
         }
     }
-# else:
-#     # SQLite for local development
-#     DATABASES = {
-#         "default": {
-#             "ENGINE": "django.db.backends.sqlite3",
-#             "NAME": str(BASE_DIR / "db.sqlite3"),  # Convert Path to string for mypy
-#         }
-#     }
 
 # Silence Django's auto-created PK warnings and future-proof migrations
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -268,6 +263,12 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [
+    BASE_DIR / "frontend_dist",
+]
+
+# Serve frontend assets from the root (e.g., /assets/...) using WhiteNoise
+WHITENOISE_ROOT = BASE_DIR / "frontend_dist"
 
 # Media files (user uploads)
 MEDIA_URL = "/media/"
