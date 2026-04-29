@@ -162,22 +162,37 @@ if DEBUG:
         }
     }
 else:
-    # Production: Use Redis (ValKey) from DigitalOcean
-    redis_host = os.environ.get("REDIS_HOST")
-    redis_port = int(os.environ.get("REDIS_PORT"))
-    # redis_username = os.environ.get("REDIS_USERNAME")
-    # redis_password = os.environ.get("REDIS_PASSWORD")
+    # Production: Use Redis (ValKey)
+    # Support Railway's default variables (REDIS_URL or REDISHOST/REDISPORT)
+    redis_url = os.environ.get("REDIS_URL")
     
-    CHANNEL_LAYERS = {
-        "default": {
-            "BACKEND": "channels_redis.core.RedisChannelLayer",
-            "CONFIG": {
-                "hosts": [(redis_host, redis_port)],
-                # "password": redis_password,
-                # "username": redis_username,
+    if redis_url:
+        CHANNEL_LAYERS = {
+            "default": {
+                "BACKEND": "channels_redis.core.RedisChannelLayer",
+                "CONFIG": {
+                    "hosts": [redis_url],
+                },
             },
-        },
-    }
+        }
+    else:
+        # Fallback to individual variables (handles both REDIS_HOST and REDISHOST)
+        redis_host = os.environ.get("REDISHOST") or os.environ.get("REDIS_HOST") or "localhost"
+        redis_port = os.environ.get("REDISPORT") or os.environ.get("REDIS_PORT") or "6379"
+        
+        try:
+            redis_port_int = int(redis_port)
+        except (ValueError, TypeError):
+            redis_port_int = 6379
+
+        CHANNEL_LAYERS = {
+            "default": {
+                "BACKEND": "channels_redis.core.RedisChannelLayer",
+                "CONFIG": {
+                    "hosts": [(redis_host, redis_port_int)],
+                },
+            },
+        }
 
 TEMPLATES = [
     {

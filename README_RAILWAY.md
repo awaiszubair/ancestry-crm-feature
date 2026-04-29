@@ -25,11 +25,16 @@ Go to the **Variables** tab of your service and add the following:
 | `CORS_ALLOWED_ORIGINS` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
 | `CSRF_TRUSTED_ORIGINS` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
 | `VITE_API_URL` | `/api` |
-| `PORT` | `8000` |
+| `PORT` | `8000` (Ensure this matches the port gunicorn is binding to) |
 
 > **Note:** Railway provides the `DATABASE_URL` automatically if you linked the PostgreSQL service.
 
-### 4. Domain & Networking
+### 4. Add Redis (Optional but Recommended)
+For WebSockets and Real-time notifications:
+1. Click **+ Add** -> **Database** -> **Add Redis**.
+2. Railway will automatically provide `REDIS_HOST` and `REDIS_PORT`.
+
+### 5. Domain & Networking
 1. Go to the **Settings** tab of your service.
 2. Under **Networking**, click **Generate Domain** (if you don't have one) or add your custom domain.
 3. Ensure the **Root Directory** is set to `/` and Railway is using the `Dockerfile`.
