@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import { ExternalLink, Copy, Check } from 'lucide-react'
 
 interface BasicInformationProps {
@@ -122,6 +125,32 @@ export function BasicInformation({ property, formData, editing, onInputChange, o
               )}
             </div>
             )}
+          </div>
+        </div>
+        <div className={dense ? 'grid grid-cols-2 gap-3 mt-1' : 'grid grid-cols-2 gap-4 mt-2'}>
+          <div className="flex flex-col">
+            <Label className={dense ? 'text-xs' : ''}>Deceased Status</Label>
+            <div className={dense ? 'mt-1' : 'mt-1.5'}>
+              {editing ? (
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="is_deceased"
+                    checked={!!formData.is_deceased}
+                    onCheckedChange={(checked) => onFieldChange?.('is_deceased', checked ? 'true' : 'false')}
+                  />
+                  <Label htmlFor="is_deceased" className="text-sm cursor-pointer font-normal">Yes</Label>
+                </div>
+              ) : (
+                <Badge className={cn(
+                  property.is_deceased 
+                    ? 'bg-red-100 text-red-800 border-red-200' 
+                    : 'bg-slate-100 text-slate-800 border-slate-200',
+                  "text-[10px] px-2 py-0.5"
+                )}>
+                  {property.is_deceased ? 'Deceased' : 'Alive'}
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
         <div className={dense ? 'grid grid-cols-[3fr_1fr] gap-3 items-start' : 'grid grid-cols-[3fr_1fr] gap-4 items-start'}>

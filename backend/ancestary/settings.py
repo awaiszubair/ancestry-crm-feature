@@ -91,6 +91,11 @@ ALLOWED_HOSTS = (
     else []
 )
 
+# Automatically allow Railway and DigitalOcean domains
+ALLOWED_HOSTS.extend([".railway.app", ".ondigitalocean.app"])
+if os.environ.get("RAILWAY_PUBLIC_DOMAIN"):
+    ALLOWED_HOSTS.append(os.environ.get("RAILWAY_PUBLIC_DOMAIN"))
+
 # In development, allow ngrok domains automatically
 if DEBUG:
     # Allow all ngrok domains (both free and paid plans)

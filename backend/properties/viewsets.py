@@ -268,6 +268,12 @@ class PropertyViewSet(viewsets.ModelViewSet):
                     Q(active_or_recent_mls_listing__isnull=True) | Q(active_or_recent_mls_listing='')
                 )
         
+        # Deceased status filter
+        is_deceased = self.request.query_params.get('is_deceased', None)
+        if is_deceased is not None:
+            is_deceased_bool = is_deceased.lower() == 'true' or is_deceased == '1'
+            queryset = queryset.filter(is_deceased=is_deceased_bool)
+        
         # Enrich status filtering
         enrich_status_filters = {
             'enrich_status_attom': {
@@ -358,7 +364,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
                 'estimated_equity_attom', 'estimated_equity_re_api', 'created_at', 'updated_at',
                 'status', 'assigned_to', 'heirs', 'enrich_status',
                 'occupancy_status', 'lender', 'lead_type', 'active_or_recent_mls_listing',
-                'obituary_link',
+                'obituary_link', 'is_deceased',
             ]
             # Text fields that should be sorted case-insensitively
             text_fields = {

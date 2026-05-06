@@ -196,6 +196,12 @@ def get_property_statistics(request: Request) -> Response:
                 Q(active_or_recent_mls_listing__isnull=True) | Q(active_or_recent_mls_listing='')
             )
 
+    # Deceased status filter
+    is_deceased = request.query_params.get('is_deceased', None)
+    if is_deceased is not None:
+        is_deceased_bool = is_deceased.lower() == 'true' or is_deceased == '1'
+        queryset = queryset.filter(is_deceased=is_deceased_bool)
+
     # Enrich status filtering (same logic as PropertyViewSet)
     enrich_status_filters = {
         'enrich_status_attom': {

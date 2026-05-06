@@ -228,11 +228,6 @@ function PersonNodeComponent({ data, selected }: NodeProps<PersonNode>) {
           <span className="font-semibold text-sm text-gray-900 truncate flex-1">
             {nodeData.name || 'Unnamed'}
           </span>
-          {nodeData.isDeceased && (
-            <span className="text-[10px] bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full font-medium shrink-0">
-              Deceased
-            </span>
-          )}
         </div>
         {detailParts.length > 0 && (
           <p className={`text-xs mt-0.5 truncate ${nodeData.isOwner ? 'text-blue-600 font-medium' : 'text-gray-500'}`}>
@@ -297,11 +292,6 @@ function PersonNodeReadOnly({ data }: NodeProps<PersonNode>) {
           <span className="font-semibold text-sm text-gray-900 truncate flex-1">
             {nodeData.name || 'Unnamed'}
           </span>
-          {nodeData.isDeceased && (
-            <span className="text-[10px] bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded-full font-medium shrink-0">
-              Deceased
-            </span>
-          )}
         </div>
         {detailParts.length > 0 && (
           <p className={`text-xs mt-0.5 truncate ${nodeData.isOwner ? 'text-blue-600 font-medium' : 'text-gray-500'}`}>
@@ -338,7 +328,8 @@ const OWNER_NODE_ID = '__owner__'
 function mergeHeirsIntoTree(
   heirs: Heir[],
   savedTree: { nodes: any[]; edges: any[] } | null,
-  ownerName: string
+  ownerName: string,
+  ownerIsDeceased: boolean
 ): { nodes: PersonNode[]; edges: Edge[] } {
   const savedNodes: any[] = savedTree?.nodes ?? []
   const savedEdges: Edge[] = [...(savedTree?.edges ?? [])]
@@ -389,7 +380,7 @@ function mergeHeirsIntoTree(
       data: {
         name: ownerName,
         notes: '',
-        isDeceased: true,
+        isDeceased: ownerIsDeceased,
         heirId: null,
         isOwner: true,
         relationship: null,
@@ -926,8 +917,8 @@ export function FamilyTreeView({ property, heirs, propertyId }: FamilyTreeViewPr
 
   // Merge heirs into the saved tree for display
   const merged = useMemo(
-    () => mergeHeirsIntoTree(heirs, savedTree, ownerName),
-    [heirs, savedTree, ownerName]
+    () => mergeHeirsIntoTree(heirs, savedTree, ownerName, !!property?.is_deceased),
+    [heirs, savedTree, ownerName, property?.is_deceased]
   )
 
   const savedViewport = savedTree?.viewport ?? null

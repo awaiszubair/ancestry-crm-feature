@@ -185,6 +185,22 @@ export function FilterDrawer({
               </SelectContent>
             </Select>
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="filter-deceased">Deceased</Label>
+            <Select
+              value={filters.is_deceased ?? '__all__'}
+              onValueChange={(v) => onFilterChange('is_deceased', v === '__all__' ? '' : v)}
+            >
+              <SelectTrigger id="filter-deceased" className="w-full">
+                <SelectValue placeholder="All" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">All</SelectItem>
+                <SelectItem value="true">Yes</SelectItem>
+                <SelectItem value="false">No</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           {activeFilters.length > 0 && (
             <div className="space-y-2 pb-4 border-b">
               <Label className="text-sm font-semibold">Active Filters</Label>

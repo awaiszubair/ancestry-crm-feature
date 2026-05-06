@@ -117,6 +117,7 @@ export function usePropertiesFilters(params: UsePropertiesFiltersParams) {
       enrich_status_reapi: 'RE API Status',
       enrich_status_doxpop: 'Court Records API Status',
       enrich_status_enformion: 'Skip Trace API Status',
+      is_deceased: 'Deceased',
     }
     
     const getEnrichStatusLabel = (status: string): string => {
@@ -170,6 +171,8 @@ export function usePropertiesFilters(params: UsePropertiesFiltersParams) {
           displayValue = values.map((v: string) => (v === 'y' ? 'Y' : v === 'n' ? 'N' : 'Blank')).join(', ')
         } else if (key.startsWith('enrich_status_')) {
           displayValue = values.map(v => getEnrichStatusLabel(v)).join(', ')
+        } else if (key === 'is_deceased') {
+          displayValue = values.map((v: string) => (v === 'true' ? 'Yes' : 'No')).join(', ')
         } else {
           displayValue = values.join(', ')
         }

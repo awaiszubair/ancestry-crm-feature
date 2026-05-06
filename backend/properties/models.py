@@ -83,6 +83,9 @@ class Property(models.Model):
     # Family tree (ReactFlow JSON: { nodes: [...], edges: [...] })
     family_tree = models.JSONField(default=dict, blank=True)
 
+    # Deceased status
+    is_deceased = models.BooleanField(default=False)
+
     # Occupancy: vacant, occupied, unknown (filterable)
     occupancy_status = models.CharField(
         max_length=20,
